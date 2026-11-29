@@ -71,8 +71,17 @@ namespace MyEShop.Controllers
             return View(products);
         }
 
+        [Route("ContactUs")]
+        public IActionResult ContactUs()
+        {
+            return View();
+        }
 
-
+        [Route("AboutUs")]
+        public IActionResult AboutUs()
+        {
+            return View();
+        }
 
         public async Task<IActionResult> Details(int id)
         {
@@ -84,7 +93,7 @@ namespace MyEShop.Controllers
                 .ProjectTo<DetailsViewModel>(_mapper.ConfigurationProvider)
                 .FirstOrDefaultAsync();
 
-            if (productVM == null)
+            if(productVM == null)
                 return NotFound();
 
             // 👇 اضافه شود: گرفتن نظرات تأییدشده این محصول
@@ -285,13 +294,6 @@ namespace MyEShop.Controllers
             return View(order);
         }
 
-        [Route("ContactUs")]
-        public IActionResult ContactUs()
-        {
-            return View();
-        }
-
-
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
@@ -306,10 +308,29 @@ namespace MyEShop.Controllers
             return View("Error404");
         }
         
-        [Route("AboutUs")]
-        public IActionResult AboutUs()
+       
+        public async Task<IActionResult> Categories()
         {
-            return View();
+            var categories = await _context.Categories
+                .Include(c => c.CategoryToProduct)
+                .OrderBy(c => c.Name)
+                .ToListAsync();
+
+            // آمار
+            ViewBag.TotalCategories = categories.Count;
+            ViewBag.TotalProducts = await _context.products.CountAsync();
+
+            var mostPopular = categories
+                .OrderByDescending(c => c.CategoryToProduct?.Count ?? 0)
+                .FirstOrDefault();
+            ViewBag.MostPopularCategory = mostPopular?.Name ?? "-";
+
+            var newest = categories
+                .OrderByDescending(c => c.Id)
+                .FirstOrDefault();
+            ViewBag.NewestCategory = newest?.Name ?? "-";
+
+            return View(categories);
         }
 
         [Authorize]
@@ -405,29 +426,7 @@ namespace MyEShop.Controllers
         }
 
 
-        public async Task<IActionResult> Categories()
-        {
-            var categories = await _context.Categories
-                .Include(c => c.CategoryToProduct)
-                .OrderBy(c => c.Name)
-                .ToListAsync();
-
-            // آمار
-            ViewBag.TotalCategories = categories.Count;
-            ViewBag.TotalProducts = await _context.products.CountAsync();
-
-            var mostPopular = categories
-                .OrderByDescending(c => c.CategoryToProduct?.Count ?? 0)
-                .FirstOrDefault();
-            ViewBag.MostPopularCategory = mostPopular?.Name ?? "-";
-
-            var newest = categories
-                .OrderByDescending(c => c.Id)
-                .FirstOrDefault();
-            ViewBag.NewestCategory = newest?.Name ?? "-";
-
-            return View(categories);
-        }
+       
 
         //private string GetImagePath(int productId)
         //{
