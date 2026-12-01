@@ -19,6 +19,7 @@ html {
 
 body {
     font-family: 'sahel';
+    overflow-x: hidden;
 }
 a {
     text-decoration: none;

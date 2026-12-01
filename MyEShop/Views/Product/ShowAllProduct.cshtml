@@ -163,7 +163,7 @@
 </style>
 
 <div class="container py-5" dir="rtl">
-    <div class="row mb-5">
+    <div class="row mb-5 wow fadeInDown">
         <div class="col-12 text-center">
             <h1 class="display-5 fw-black mb-3" style="background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 900;">
                 محصولات فروشگاه
@@ -174,7 +174,7 @@
 
     <div class="row g-4">
         <!-- سایدبار فیلترها -->
-        <div class="col-lg-3">
+        <div class="col-lg-3 wow fadeInRight">
             <div class="card filter-sidebar rounded-4 p-4">
                 <h5 class="fw-bold mb-4 d-flex align-items-center text-dark">
                     <i class="bi bi-sliders2-vertical ms-2 fs-4" style="color: #8b5cf6;"></i>
@@ -226,7 +226,7 @@
         </div>
 
         <!-- شبکه محصولات -->
-        <div class="col-lg-9">
+        <div class="col-lg-9 wow fadeInLeft">
             <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
                 <h4 class="fw-bold mb-0 text-dark">
                     <span style="color: #8b5cf6;">@(Model.Products?.Count ?? 0)</span> محصول یافت شد
@@ -243,7 +243,7 @@
                         var isInStock = product.Item != null && product.Item.QuantityInStock > 0;
                         var price = product.Item?.Price ?? 0;
 
-                        <div class="col animate-fade-in" style="animation-delay: @(i * 0.05)s">
+                        <div class="col wow jackInTheBox" >
                             <div class="card product-card h-100">
                                 <div class="img-container">
                                     @* نکته کلیدی: استفاده از product.ImagePath که در کنترلر پر شده است *@
