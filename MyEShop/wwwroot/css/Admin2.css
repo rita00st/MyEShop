@@ -7,6 +7,7 @@
 body {
     font-family: 'sahel' !important;
     background-color: #f5f7fb;
+    overflow-x:hidden;
 }
 
 @font-face {
