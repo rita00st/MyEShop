@@ -244,59 +244,61 @@
                         var price = product.Item?.Price ?? 0;
 
                         <div class="col wow jackInTheBox" >
-                            <div class="card product-card h-100">
-                                <div class="img-container">
-                                    @* نکته کلیدی: استفاده از product.ImagePath که در کنترلر پر شده است *@
-                                    @* <img src="~@product.ImagePath" alt="@product.Name" onerror="this.src='/images/no-image.jpg'"> *@
-                                    @* <img src="@(Model.ImagePath ?? "/images/no-image.jpg")"
+                            <a asp-controller="Home" asp-action="Details" asp-route-id="@product.Id">
+                                <div class="card product-card h-100">
+                                    <div class="img-container">
+                                        @* نکته کلیدی: استفاده از product.ImagePath که در کنترلر پر شده است *@
+                                        @* <img src="~@product.ImagePath" alt="@product.Name" onerror="this.src='/images/no-image.jpg'"> *@
+                                        @* <img src="@(Model.ImagePath ?? "/images/no-image.jpg")"
                                          alt=""
                                          class="product-image"> *@
-                                    <img src="@(Model.Products[i].ImagePath)"
-                                         alt=""
-                                         class="product-image">
-                                    
-                                    <span class="badge-category position-absolute top-0 end-0 m-3">
-                                        @firstCategory
-                                    </span>
+                                        <img src="@(Model.Products[i].ImagePath)"
+                                             alt=""
+                                             class="product-image">
 
-                                    @if (!isInStock)
-                                    {
-                                        <div class="position-absolute top-0 start-0 m-3 px-3 py-1 bg-danger text-white fw-bold small rounded-pill shadow-sm">
-                                            ناموجود
-                                        </div>
-                                    }
-                                </div>
-                                
-                                <div class="card-body d-flex flex-column p-4">
-                                    <h5 class="card-title fw-bold text-dark mb-2" style="font-size: 1.1rem; line-height: 1.4;">@product.Name</h5>
-                                    <p class="card-text text-muted small line-clamp-2 mb-3 flex-grow-1">
-                                        @(string.IsNullOrEmpty(product.Description) ? "توضیحاتی برای این محصول ثبت نشده است." : product.Description)
-                                    </p>
-                                    
-                                    <div class="mt-auto pt-3 border-top d-flex align-items-center justify-content-between">
-                                        <div class="d-flex flex-column">
-                                            @if (isInStock)
-                                            {
-                                                <span class="lh-1 mb-1">
-                                                    <span class="stock-dot in-stock"></span>
-                                                    <small class="text-success fw-semibold me-1">موجود در انبار</small>
-                                                </span>
-                                            }
-                                            <span class="fs-5 fw-black text-dark">
-                                                @price.ToString("N0") 
-                                                <small class="fs-6 text-muted fw-normal">تومان</small>
-                                            </span>
-                                        </div>
-                                        
-                                        @if (isInStock)
+                                        <span class="badge-category position-absolute top-0 end-0 m-3">
+                                            @firstCategory
+                                        </span>
+
+                                        @if (!isInStock)
                                         {
-                                            <a asp-controller="Cart" asp-action="AddToCart" asp-route-id="@product.Id" class="btn-add-cart" title="افزودن به سبد خرید">
-                                                <i class="bi bi-cart3 fs-5"></i>
-                                            </a>
+                                            <div class="position-absolute top-0 start-0 m-3 px-3 py-1 bg-danger text-white fw-bold small rounded-pill shadow-sm">
+                                                ناموجود
+                                            </div>
                                         }
                                     </div>
+
+                                    <div class="card-body d-flex flex-column p-4">
+                                        <h5 class="card-title fw-bold text-dark mb-2" style="font-size: 1.1rem; line-height: 1.4;">@product.Name</h5>
+                                        <p class="card-text text-muted small line-clamp-2 mb-3 flex-grow-1">
+                                            @(string.IsNullOrEmpty(product.Description) ? "توضیحاتی برای این محصول ثبت نشده است." : product.Description)
+                                        </p>
+
+                                        <div class="mt-auto pt-3 border-top d-flex align-items-center justify-content-between">
+                                            <div class="d-flex flex-column">
+                                                @if (isInStock)
+                                                {
+                                                    <span class="lh-1 mb-1">
+                                                        <span class="stock-dot in-stock"></span>
+                                                        <small class="text-success fw-semibold me-1">موجود در انبار</small>
+                                                    </span>
+                                                }
+                                                <span class="fs-5 fw-black text-dark">
+                                                    @price.ToString("N0")
+                                                    <small class="fs-6 text-muted fw-normal">تومان</small>
+                                                </span>
+                                            </div>
+
+                                            @if (isInStock)
+                                            {
+                                                <a asp-controller="Home" asp-action="AddToCard" asp-route-itemId="@product.Id" class="btn-add-cart" title="افزودن به سبد خرید">
+                                                    <i class="bi bi-cart3 fs-5"></i>
+                                                </a>
+                                            }
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
+                            </a>
                         </div>
                     }
                 </div>
