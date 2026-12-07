@@ -57,10 +57,10 @@ namespace MyEShop.Models.Services.Service
                 System.IO.File.Delete(filePath);
             }
 
-            using (var fileStream = new FileStream(filePath, FileMode.Create))
-            {
-                await image.CopyToAsync(fileStream);
-            }
+            //using (var fileStream = new FileStream(filePath, FileMode.Create))
+            //{
+            //    await image.CopyToAsync(fileStream);
+            //}
 
             // به‌روزرسانی مسیر عکس در دیتابیس
             var product = await _context.products.FindAsync(productId);
@@ -70,6 +70,8 @@ namespace MyEShop.Models.Services.Service
                 await _context.SaveChangesAsync();
             }
 
+            _context.products.Update(product);
+            await _context.SaveChangesAsync();
             return "/images/" + fileName;
         }
     }

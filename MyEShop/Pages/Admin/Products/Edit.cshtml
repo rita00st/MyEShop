@@ -84,10 +84,11 @@
                             </div>
                             <div class="card-body text-center">
                                 @{
-                                    string currentImagePath = GetCurrentImagePath(Model.Product.Id);
+                                    // string currentImagePath = GetCurrentImagePath(Model.Product.Id);
+                                    // string currentImagePath = Model.Product.Picture;
                                 }
                                 <div class="preview-wrapper" id="previewWrapper" style="display: block;">
-                                    <img id="imagePreview" src="@currentImagePath" alt="تصویر محصول" 
+                                    <img id="imagePreview" src="@(string.IsNullOrEmpty(Model.Product.ImagePath) ? "/images/no-image.jpg" : $"{Model.Product.ImagePath}?v={DateTime.Now.Ticks}")" alt="تصویر محصول"
                                          class="img-fluid rounded shadow-sm" 
                                          style="max-width: 100%; max-height: 180px; object-fit: cover;"
                                          onerror="this.src='/images/no-image.jpg'" />
@@ -136,14 +137,16 @@
     public string GetCurrentImagePath(int productId)
     {
         string[] extensions = { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
-        
+
         foreach (var ext in extensions)
         {
             // روش 1: استفاده از Path.Combine (نیاز به using System.IO)
             string physicalPath = System.IO.Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", $"{productId}{ext}");
-            
+            // string physicalPath = Model.Product.Picture
+
             // روش 2: استفاده از مسیر نسبی (بدون نیاز به Path)
             // string physicalPath = Directory.GetCurrentDirectory() + $"/wwwroot/images/{productId}{ext}";
+
             
             if (System.IO.File.Exists(physicalPath))
             {

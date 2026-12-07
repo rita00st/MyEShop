@@ -63,10 +63,10 @@ namespace MyEShop.Controllers
             //    ItemId = p.ItemId
             //}).ToListAsync();
 
-            foreach (var product in products)
-            {
-                product.ImagePath = _imageService.GetImagePath(product.Id);
-            }
+            //foreach (var product in products)
+            //{
+            //    product.ImagePath = _imageService.GetImagePath(product.Id);
+            //}
 
             return View(products);
         }

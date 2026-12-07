@@ -43,7 +43,10 @@
                 <div class="ratio ratio-1x1 bg-purple-10">
                     @if (hasImage)
                     {
-                        <img src="@product.ImagePath" alt="@product.Name"
+                        <img 
+                             @* src="@product.ImagePath" *@
+                             src="@(string.IsNullOrEmpty(product.ImagePath) ? "/images/no-image.jpg" : $"{product.ImagePath}?v={DateTime.Now.Ticks}")"
+                             alt="@product.Name"
                              class="w-100 h-100" style="object-fit:cover;" />
                     }
                     else

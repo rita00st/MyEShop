@@ -52,6 +52,7 @@ namespace MyEShop.Pages.Admin
                         Name = s.Name,
                         Price = s.Item != null ? s.Item.Price : 0,
                         QuntityInStack = s.Item != null ? s.Item.QuantityInStock : 0,
+                        ImagePath = s.ImagePath,
                         Description = s.Description
                     }).FirstOrDefaultAsync();
 
@@ -115,8 +116,13 @@ namespace MyEShop.Pages.Admin
                 // ذخیره عکس جدید (اگر آپلود شده باشد)
                 if (Product.Picture != null && Product.Picture.Length > 0)
                 {
-                    await _imageService.SaveImageAsync(Product.Picture, product.Id);
+                    // 👇 این دو خط رو اضافه کن تا مسیر عکس توی دیتابیس هم آپدیت بشه
+                    product.ImagePath = $"/images/{product.Id}{Path.GetExtension(Product.Picture.FileName)}";
+
+                    await _imageService.SaveImageAsync(Product.Picture, product.Id);  
                 }
+                _context.products.Update(product); // همون خطی که خودت اضافه کرده بودی
+                await _context.SaveChangesAsync();
 
                 // حذف دسته‌بندی‌های قدیمی
                 var oldCategories = _context.CategoryToProducts.Where(c => c.ProductId == product.Id).ToList();

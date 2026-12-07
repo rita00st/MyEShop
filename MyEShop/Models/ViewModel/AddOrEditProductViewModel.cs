@@ -22,7 +22,8 @@ namespace MyEShop.Models.ViewModel
         [Range(0, int.MaxValue, ErrorMessage = "موجودی نمی‌تواند منفی باشد")]
         public int QuntityInStack { get; set; }
 
-        
+        public string? ImagePath { get; set; }
+
         public IFormFile? Picture { get; set; }
 
         public List<Category>? Categories { get; set; }

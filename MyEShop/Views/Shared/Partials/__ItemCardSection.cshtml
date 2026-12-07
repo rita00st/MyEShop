@@ -20,7 +20,9 @@
 
         <!-- تصویر محصول -->
         <div class="product-image-wrapper">
-            <img src="@(Model.ImagePath ?? "/images/no-image.jpg")"
+            <img
+                @* src="@(Model.ImagePath ?? "/images/no-image.jpg")" *@
+                 src="@(string.IsNullOrEmpty(Model.ImagePath) ? "/images/no-image.jpg" : $"{Model.ImagePath}?v={DateTime.Now.Ticks}")"
                     alt="@Model.Name" 
                     class="product-image">
         </div>

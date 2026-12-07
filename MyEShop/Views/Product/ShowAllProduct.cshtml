@@ -252,7 +252,9 @@
                                         @* <img src="@(Model.ImagePath ?? "/images/no-image.jpg")"
                                          alt=""
                                          class="product-image"> *@
-                                        <img src="@(Model.Products[i].ImagePath)"
+                                        <img 
+                                            @* src="@(Model.Products[i].ImagePath)" *@
+                                             src="@(string.IsNullOrEmpty(product.ImagePath) ? "/images/no-image.jpg" : $"{product.ImagePath}?v={DateTime.Now.Ticks}")"
                                              alt=""
                                              class="product-image">
 

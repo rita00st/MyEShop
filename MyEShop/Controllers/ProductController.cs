@@ -106,10 +106,10 @@ namespace MyEShop.Controllers
             var filteredProducts = await query.ToListAsync();
 
             //   تنظیم مسیر تصویر برای محصولات فیلتر شده
-            foreach (var product in filteredProducts)
-            {
-                product.ImagePath = _imageService.GetImagePath(product.Id);
-            }
+            //foreach (var product in filteredProducts)
+            //{
+            //    product.ImagePath = _imageService.GetImagePath(product.Id);
+            //}
 
             //  ساخت ViewModel نهایی
             var viewModel = new ProductListViewModel
