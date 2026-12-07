@@ -48,6 +48,7 @@ jobs:
             -allowUntrusted `
             -enableRule:AppOffline `
             -enableRule:RenameFilesFlag `
+            -enableRule:DoNotDeleteRule `
             -disableLink:AppPoolExtension `
             -disableLink:ContentExtension `
             -disableLink:CertificateExtension
