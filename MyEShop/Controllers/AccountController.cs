@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Pages;
 using MyEShop.Models.DatabaseContext;
 using MyEShop.Models.Entities;
@@ -13,10 +15,12 @@ namespace MyEShop.Controllers
 {
     public class AccountController : Controller
     {
+        private readonly MyEshopContext _context;
         private IUserService _service;
-        public AccountController(IUserService service)
+        public AccountController(IUserService service, MyEshopContext context)
         {
             _service = service;
+            _context = context;
         }
 
         #region Rejester
@@ -106,6 +110,28 @@ namespace MyEShop.Controllers
         }
 
         #endregion
+
+        [Authorize] // نیاز به احراز هویت
+        public IActionResult Profile()
+        {
+            var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userIdClaim)) return RedirectToAction("Login");
+
+            var userId = int.Parse(userIdClaim);
+            var user = _context.users.Find(userId);
+
+            if (user == null) return NotFound();
+
+            var model = new ProfileViewModel
+            {
+                Name = user.Name,
+                Email = user.Email,
+                RejesterDate = user.RejesterDate,
+                IsAdmin = user.IsAdmin
+            };
+
+            return View(model);
+        }
 
         public async Task<IActionResult> Logout()
         {

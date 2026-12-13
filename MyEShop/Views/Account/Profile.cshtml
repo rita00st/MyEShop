@@ -1,0 +1,189 @@
+﻿@model MyEShop.Models.ViewModel.ProfileViewModel
+@{
+    ViewData["Title"] = "پروفایل کاربری";
+    var initial = string.IsNullOrWhiteSpace(Model.Name) ? "ک" : Model.Name.Substring(0, 1).ToUpper();
+    Layout = "_Layout";
+}
+
+<div class="container py-4 py-md-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+
+            <div class="row g-2">
+                <!-- ستون سمت چپ (کارت مشخصات) -->
+                <div class="col-12 col-lg-4">
+                    <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100">
+                        <!-- کاور بالای کارت -->
+                        <div class="bg-purple position-relative" style="height: 120px; background-image: url('https://www.transparenttextures.com/patterns/cubes.png');">
+                            <div class="position-absolute top-0 end-0 p-3">
+                                <span class="badge bg-white text-success rounded-pill px-3 py-1 shadow-sm">
+                                    <i class="bi bi-circle-fill me-1" style="font-size: 8px;"></i> آنلاین
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="card-body text-center pt-0 position-relative">
+                            <!-- آواتار -->
+                            <div class="bg-white rounded-circle d-inline-flex align-items-center justify-content-center shadow-lg mb-3"
+                                 style="width: 110px; height: 110px; font-size: 2.8rem; margin-top: -55px; border: 4px solid #fff;">
+                                <span class="text-purple fw-bold">@initial</span>
+                            </div>
+
+                            <h4 class="fw-bold mb-1">@(string.IsNullOrWhiteSpace(Model.Name) ? "کاربر گرامی" : Model.Name)</h4>
+                            <p class="text-muted small mb-3">
+                                <i class="bi bi-envelope me-1"></i> @Model.Email
+                            </p>
+
+                            <!-- نشان نقش کاربری -->
+                            <div class="mb-4">
+                                @if (Model.IsAdmin)
+                                {
+                                    <span class="badge bg-golden text-dark rounded-pill px-4 py-2 fw-bold shadow-sm">
+                                        <i class="bi bi-shield-star-fill me-1"></i> مدیر سیستم
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-purple-10 text-purple rounded-pill px-4 py-2 fw-bold">
+                                        <i class="bi bi-person-fill me-1"></i> کاربر عادی
+                                    </span>
+                                }
+                            </div>
+
+                            <hr class="text-muted opacity-25">
+
+                            <!-- دکمه‌های عملیات -->
+                            <div class="d-grid gap-2">
+                                @if (Model.IsAdmin)
+                                {
+                                    <a href="/Admin" class="btn btn-golden rounded-pill py-2 fw-bold shadow-sm">
+                                        <i class="bi bi-speedometer2 me-1"></i> ورود به پنل مدیریت
+                                    </a>
+                                }
+                                <a href="/" class="btn btn-outline-purple rounded-pill py-2">
+                                    <i class="bi bi-shop me-1"></i> بازگشت به فروشگاه
+                                </a>
+                                <a asp-action="Logout" class="btn btn-outline-danger rounded-pill py-2">
+                                    <i class="bi bi-box-arrow-right me-1"></i> خروج از حساب
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ستون سمت راست (اطلاعات و دسترسی‌ها) -->
+                <div class="col-12 col-lg-8">
+
+                    <!-- کارت اطلاعات حساب -->
+                    <div class="card border-0 shadow-sm rounded-4 mb-4">
+                        <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+                            <h5 class="fw-bold mb-0"><i class="bi bi-person-vcard me-2 text-purple"></i>اطلاعات حساب کاربری</h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6">
+                                    <div class="bg-purple-10 rounded-4 p-3 d-flex align-items-center gap-3 h-100">
+                                        <div class="bg-white rounded-circle p-2 d-flex align-items-center justify-content-center shadow-sm" style="width: 45px; height: 45px;">
+                                            <i class="bi bi-person-fill text-purple fs-5"></i>
+                                        </div>
+                                        <div style="min-width: 0;">
+                                            <small class="text-muted d-block">نام و نام خانوادگی</small>
+                                            <span class="fw-semibold text-truncate d-block">@(string.IsNullOrWhiteSpace(Model.Name) ? "ثبت نشده" : Model.Name)</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <div class="bg-purple-10 rounded-4 p-3 d-flex align-items-center gap-3 h-100">
+                                        <div class="bg-white rounded-circle p-2 d-flex align-items-center justify-content-center shadow-sm" style="width: 45px; height: 45px;">
+                                            <i class="bi bi-envelope-at-fill text-purple fs-5"></i>
+                                        </div>
+                                        <div style="min-width: 0;">
+                                            <small class="text-muted d-block">ایمیل</small>
+                                            <span class="fw-semibold text-truncate d-block">@Model.Email</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <div class="bg-purple-10 rounded-4 p-3 d-flex align-items-center gap-3 h-100">
+                                        <div class="bg-white rounded-circle p-2 d-flex align-items-center justify-content-center shadow-sm" style="width: 45px; height: 45px;">
+                                            <i class="bi bi-calendar2-check-fill text-purple fs-5"></i>
+                                        </div>
+                                        <div>
+                                            <small class="text-muted d-block">تاریخ عضویت</small>
+                                            <span class="fw-semibold">@Model.RejesterDate.ToString("yyyy/MM/dd")</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-md-6">
+                                    <div class="bg-purple-10 rounded-4 p-3 d-flex align-items-center gap-3 h-100">
+                                        <div class="bg-white rounded-circle p-2 d-flex align-items-center justify-content-center shadow-sm" style="width: 45px; height: 45px;">
+                                            <i class="bi bi-shield-check text-purple fs-5"></i>
+                                        </div>
+                                        <div>
+                                            <small class="text-muted d-block">وضعیت حساب</small>
+                                            <span class="fw-semibold text-success">فعال و تایید شده</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- کارت دسترسی‌های سریع -->
+                    <div class="card border-0 shadow-sm rounded-4">
+                        <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+                            <h5 class="fw-bold mb-0"><i class="bi bi-grid-3x3-gap me-2 text-purple"></i>دسترسی‌های سریع</h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="row g-3 text-center">
+                                <div class="col-6 col-md-3">
+                                    <a href="/" class="text-decoration-none d-block p-3 rounded-4 bg-hover-light border border-light transition-all">
+                                        <i class="bi bi-house-door text-purple fs-2 mb-2 d-block"></i>
+                                        <span class="text-dark small fw-semibold">صفحه اصلی</span>
+                                    </a>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <a asp-controller="Home" asp-action="ShowCart" class="text-decoration-none d-block p-3 rounded-4 bg-hover-light border border-light transition-all">
+                                        <i class="bi bi-cart3 text-purple fs-2 mb-2 d-block"></i>
+                                        <span class="text-dark small fw-semibold">سبد خرید</span>
+                                    </a>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <a href="#" class="text-decoration-none d-block p-3 rounded-4 bg-hover-light border border-light transition-all">
+                                        <i class="bi bi-bag-check text-purple fs-2 mb-2 d-block"></i>
+                                        <span class="text-dark small fw-semibold">سفارشات من</span>
+                                    </a>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <a href="#" class="text-decoration-none d-block p-3 rounded-4 bg-hover-light border border-light transition-all">
+                                        <i class="bi bi-gear text-purple fs-2 mb-2 d-block"></i>
+                                        <span class="text-dark small fw-semibold">تنظیمات</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<style>
+    /* افکت هاور بسیار ظریف برای کارت‌های دسترسی سریع */
+    .transition-all {
+        transition: all 0.3s ease;
+    }
+
+    .bg-hover-light:hover {
+        background-color: rgba(138, 43, 226, 0.05) !important;
+        border-color: #8a2be2 !important;
+        transform: translateY(-3px);
+    }
+</style>
