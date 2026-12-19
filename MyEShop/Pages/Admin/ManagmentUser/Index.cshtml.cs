@@ -67,7 +67,7 @@ namespace MyEShop.Pages.Admin.ManagmentUser
         // بارگذاری لیست
         private async Task LoadCategoriesAsync()
         {
-            Users = await _context.users
+            Users = await _context.users.AsNoTracking()
                .OrderByDescending(u => u.Id)
                .ToListAsync();
 

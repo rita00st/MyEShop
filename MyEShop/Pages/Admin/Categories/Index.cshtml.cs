@@ -99,7 +99,7 @@ namespace MyEShop.Pages.Admin.Categories
         // بارگذاری لیست
         private async Task LoadCategoriesAsync()
         {
-            Categories = await _context.Categories
+            Categories = await _context.Categories.AsNoTracking()
                 .Include(c => c.CategoryToProduct)
                 .OrderByDescending(c => c.Id)
                 .ToListAsync();
