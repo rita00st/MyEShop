@@ -30,7 +30,8 @@ namespace MyEShop.Models.ViewModel
         [Required(ErrorMessage = "لطفا {0} را وارد کنید")]
         [MaxLength(50)]
         [DataType(DataType.Password)]
-        [Compare("Password")]
+        //[Compare("Password")]
+        [Compare(nameof(Password), ErrorMessage = "رمز عبور و تکرار رمز عبور یکسان نیستند")]
         public required string RePassword { get; set; }
 
         [Required(ErrorMessage = "تایید  قوانین و مقررات اجباری است")]

@@ -92,7 +92,7 @@ namespace MyEShop.Pages.Admin.ManagmentUser
             // اگه رمز عبور جدید وارد شده بود
             if (!string.IsNullOrWhiteSpace(NewPassword))
             {
-                user.Password = NewPassword; // TODO: هش کردن رمز عبور
+                user.Password = BCrypt.Net.BCrypt.HashPassword(NewPassword, workFactor: 12); // هش کردن رمز عبور
             }
 
             _context.users.Update(user);
@@ -101,10 +101,5 @@ namespace MyEShop.Pages.Admin.ManagmentUser
             TempData["Success"] = $"اطلاعات کاربر «{(string.IsNullOrWhiteSpace(user.Name) ? "بدون نام" : user.Name)}» با موفقیت ویرایش شد";
             return RedirectToPage("Index");
         }
-
-        //private bool UserExists(int id)
-        //{
-        //    return _context.users.Any(e => e.Id == id);
-        //}
     }
 }

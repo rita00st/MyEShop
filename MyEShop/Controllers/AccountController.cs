@@ -10,6 +10,7 @@ using MyEShop.Models.Services.Interface;
 using MyEShop.Models.ViewModel;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using BCrypt.Net;
 
 namespace MyEShop.Controllers
 {
@@ -47,7 +48,8 @@ namespace MyEShop.Controllers
                     Email = rejesterVM.Email,
                     IsAdmin = false,
                     RejesterDate = DateTime.Now,
-                    Password = rejesterVM.Password,
+                    //Password = rejesterVM.Password,
+                    Password = BCrypt.Net.BCrypt.HashPassword(rejesterVM.Password, workFactor: 12)
                 };
                 _service.AddUser(user);
                 return View("SuccsessRejester", rejesterVM);
@@ -79,6 +81,7 @@ namespace MyEShop.Controllers
             if (ModelState.IsValid)
             {
                 var user = _service.GetUserForLogin(loginVM.Email, loginVM.Password);
+
                 if (user == null)
                 {
                     ModelState.AddModelError("Email", "اطلاعات وارد شده صحیح نیست");
