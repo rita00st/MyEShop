@@ -24,7 +24,7 @@ namespace MyEShop.Models.Services.Service
         public User GetUserForLogin(string email, string password)
         {
             //var user = _context.users.SingleOrDefault(u=>u.Email ==  email && u.Password==password);
-            var user = _context.users.SingleOrDefault(u => u.Email == email);
+            var user = _context.users.FirstOrDefault(u => u.Email == email);
             if (user == null) return null;
 
             bool isPasswordValid = false;

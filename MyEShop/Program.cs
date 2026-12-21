@@ -7,6 +7,7 @@ using MyEShop.Models.Services.Interface;
 using MyEShop.Models.Services.Service;
 using MyEShop.Services;
 using System.Security.Claims;
+//using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -46,6 +47,15 @@ builder.Services.AddAuthentication(options =>
 
 //builder.Services.AddDataProtection()
 //    .PersistKeysToFileSystem(new DirectoryInfo(@"D:\Sites\site104860\wwwroot\App_Data\keys"));
+#region AddDataProtection 
+//var keysPath = Path.Combine(builder.Environment.ContentRootPath, "..", "private", "keys");
+
+//builder.Services.AddDataProtection()
+//    .SetApplicationName("MyEShop") // نام یکتای برنامه
+//    .PersistKeysToFileSystem(new DirectoryInfo(keysPath))
+//    .SetDefaultKeyLifetime(TimeSpan.FromDays(90));
+#endregion
+
 
 var app = builder.Build();
 

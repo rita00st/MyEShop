@@ -1,4 +1,34 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+
+    bool isDashboard = currentPage.Equals("/Admin/Index", StringComparison.OrdinalIgnoreCase)
+                       || currentPage.Equals("/Admin", StringComparison.OrdinalIgnoreCase);
+
+    // محصولات
+    bool isProductsSection = currentPage.StartsWith("/Admin/Products", StringComparison.OrdinalIgnoreCase);
+    bool isProductsList = currentPage.Equals("/Admin/Products/Index", StringComparison.OrdinalIgnoreCase)
+                          || currentPage.Equals("/Admin/Products", StringComparison.OrdinalIgnoreCase)
+                          || currentPage.StartsWith("/Admin/Products/Edit", StringComparison.OrdinalIgnoreCase);
+    bool isProductsAdd = currentPage.StartsWith("/Admin/Products/Add", StringComparison.OrdinalIgnoreCase)
+                         || currentPage.StartsWith("/Admin/Products/Create", StringComparison.OrdinalIgnoreCase);
+
+    // بقیه بخش‌ها
+    bool isCategories = currentPage.StartsWith("/Admin/Categories", StringComparison.OrdinalIgnoreCase);
+    bool isOrders = currentPage.StartsWith("/Admin/Orders", StringComparison.OrdinalIgnoreCase);
+
+    // کاربران
+    bool isUsersSection = currentPage.StartsWith("/Admin/ManagmentUser", StringComparison.OrdinalIgnoreCase);
+    bool isUsersList = currentPage.Equals("/Admin/ManagmentUser", StringComparison.OrdinalIgnoreCase)
+                       || currentPage.StartsWith("/Admin/ManagmentUser/Index", StringComparison.OrdinalIgnoreCase)
+                       || currentPage.StartsWith("/Admin/ManagmentUser/Edit", StringComparison.OrdinalIgnoreCase);
+    bool isUsersAdd = currentPage.StartsWith("/Admin/ManagmentUser/Create", StringComparison.OrdinalIgnoreCase)
+                      || currentPage.StartsWith("/Admin/ManagmentUser/Add", StringComparison.OrdinalIgnoreCase);
+
+    bool isComments = currentPage.StartsWith("/Admin/Comments", StringComparison.OrdinalIgnoreCase);
+    bool isSettings = currentPage.StartsWith("/Admin/Settings", StringComparison.OrdinalIgnoreCase);
+}
+
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
@@ -61,88 +91,96 @@
     </nav>
 
     <!-- سایدبار -->
+    <!-- سایدبار -->
     <div class="sidebar" id="sidebar">
         <ul class="sidebar-menu">
+
+            <!-- داشبورد -->
             <li>
-                <a class="menu-item @(ViewContext.RouteData.Values["Page"]?.ToString()?.Contains("Index") == true ? "active" : "")" href="/Admin/Index">
+                <a class="menu-item @(isDashboard ? "active" : "")" href="/Admin/Index">
                     <i class="bi bi-speedometer2"></i>
                     <span>داشبورد</span>
                 </a>
             </li>
 
-            <!--  زیرگزینه محصولات -->
+            <!-- محصولات -->
             <li>
-                <div class="menu-item-dropdown" onclick="toggleSubMenu(this)">
+                <div class="menu-item-dropdown @(isProductsSection ? "active" : "")" onclick="toggleSubMenu(this)">
                     <span>
                         <i class="bi bi-box-seam"></i>
                         <span>محصولات</span>
                     </span>
-                    <i class="bi bi-chevron-down arrow"></i>
+                    <i class="bi bi-chevron-down arrow @(isProductsSection ? "open" : "")"></i>
                 </div>
-                <ul class="sub-menu">
+                <ul class="sub-menu @(isProductsSection ? "open" : "")">
                     <li>
-                        <a class="ms-3 @(ViewContext.RouteData.Values["Page"]?.ToString()?.Contains("Index") == true ? "active" : "")" href="/Admin/Products/Index">
+                        <a class="ms-3 @(isProductsList ? "active" : "")" href="/Admin/Products/Index">
                             <i class="bi bi-list"></i> لیست محصولات
                         </a>
                     </li>
                     <li>
-                        <a class="ms-3 @(ViewContext.RouteData.Values["Page"]?.ToString()?.Contains("Add") == true ? "active" : "")" href="/Admin/Products/Add">
+                        <a class="ms-3 @(isProductsAdd ? "active" : "")" href="/Admin/Products/Add">
                             <i class="bi bi-plus-circle"></i> اضافه کردن محصول
                         </a>
                     </li>
                 </ul>
             </li>
 
+            <!-- دسته‌بندی‌ها -->
             <li>
-                <a class="menu-item" href="/Admin/Categories">
+                <a class="menu-item @(isCategories ? "active" : "")" href="/Admin/Categories">
                     <i class="bi bi-tags"></i>
                     <span>دسته‌بندی‌ها</span>
                 </a>
             </li>
+
+            <!-- سفارشات -->
             <li>
-                <a class="menu-item" href="/Admin/Orders">
+                <a class="menu-item @(isOrders ? "active" : "")" href="/Admin/Orders">
                     <i class="bi bi-cart-check"></i>
                     <span>سفارشات</span>
                 </a>
             </li>
-            <li>
-                @* <a class="menu-item" href="/Admin/ManagmentUser">
-                    <i class="bi bi-people"></i>
-                    <span>کاربران</span>
-                </a> *@
 
-                <div class="menu-item-dropdown" onclick="toggleSubMenu(this)">
+            <!-- کاربران -->
+            <li>
+                <div class="menu-item-dropdown @(isUsersSection ? "active" : "")" onclick="toggleSubMenu(this)">
                     <span>
                         <i class="bi bi-people"></i>
                         <span>کاربران</span>
                     </span>
-                    <i class="bi bi-chevron-down arrow"></i>
+                    <i class="bi bi-chevron-down arrow @(isUsersSection ? "open" : "")"></i>
                 </div>
-                <ul class="sub-menu">
+                <ul class="sub-menu @(isUsersSection ? "open" : "")">
                     <li>
-                        <a class="ms-3 @(ViewContext.RouteData.Values["Page"]?.ToString()?.Contains("Index") == true ? "active" : "")" href="/Admin/ManagmentUser">
+                        <a class="ms-3 @(isUsersList ? "active" : "")" href="/Admin/ManagmentUser">
                             <i class="bi bi-list"></i> لیست کاربران
                         </a>
                     </li>
                     <li>
-                        <a class="ms-3 @(ViewContext.RouteData.Values["Page"]?.ToString()?.Contains("Add") == true ? "active" : "")" href="/Admin/ManagmentUser/Create">
+                        <a class="ms-3 @(isUsersAdd ? "active" : "")" href="/Admin/ManagmentUser/Create">
                             <i class="bi bi-plus-circle"></i> اضافه کردن کاربر
                         </a>
                     </li>
                 </ul>
             </li>
+
+            <!-- نظرات -->
             <li>
-                <a class="menu-item" href="/Admin/Comments">
+                <a class="menu-item @(isComments ? "active" : "")" href="/Admin/Comments">
                     <i class="bi bi-chat-dots"></i>
                     <span>نظرات</span>
                 </a>
             </li>
+
+            <!-- تنظیمات -->
             <li>
-                <a class="menu-item" href="/Admin/Settings">
+                <a class="menu-item @(isSettings ? "active" : "")" href="/Admin/Settings">
                     <i class="bi bi-gear"></i>
                     <span>تنظیمات</span>
                 </a>
             </li>
+
         </ul>
     </div>
 

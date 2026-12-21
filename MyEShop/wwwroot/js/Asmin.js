@@ -90,3 +90,20 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 });
+
+
+//به محض کلیک روی هر آیتم، همان لحظه active جابه‌جا شود(حتی قبل از لود شدن صفحه بعد
+document.querySelectorAll('.sidebar-menu a').forEach(function (link) {
+    link.addEventListener('click', function () {
+        document.querySelectorAll('.sidebar-menu .active').forEach(function (el) {
+            el.classList.remove('active');
+        });
+        this.classList.add('active');
+
+        var parentSubMenu = this.closest('.sub-menu');
+        if (parentSubMenu) {
+            var parentDropdown = parentSubMenu.previousElementSibling;
+            if (parentDropdown) parentDropdown.classList.add('active');
+        }
+    });
+});
