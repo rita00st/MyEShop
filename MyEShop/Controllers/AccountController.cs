@@ -36,11 +36,11 @@ namespace MyEShop.Controllers
         {
             if (ModelState.IsValid)
             {
-                //if (_service.IsExistUserByEmail(rejesterVM.Email.ToLower()))
-                //{
-                //    ModelState.AddModelError("Email", "ایمیل وارد شده تکراری است");
-                //    return View(rejesterVM);
-                //}
+                if (_service.IsExistUserByEmail(rejesterVM.Email.ToLower()))
+                {
+                    ModelState.AddModelError("Email", "ایمیل وارد شده تکراری است");
+                    return View(rejesterVM);
+                }
 
                 User user = new User()
                 {
