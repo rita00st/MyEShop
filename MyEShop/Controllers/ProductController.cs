@@ -73,7 +73,7 @@ namespace MyEShop.Controllers
         public async Task<IActionResult> ShowAllProduct(ProductListViewModel filter)
         {
             // 1. شروع کوئری با Include های لازم
-            var query = _context.products
+            var query = _context.products.AsNoTracking()
                 .Include(p => p.Item)
                 .Include(p => p.CategoryToProduct)
                     .ThenInclude(ctp => ctp.Category)

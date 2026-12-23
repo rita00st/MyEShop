@@ -30,7 +30,7 @@ namespace MyEShop.Mappings  // بهتر است نام فضای نام را تغ�
 
             CreateMap<Product, DetailsViewModel>()
                 .ForMember(dest => dest.Categories,
-                    opt => opt.MapFrom(src => src.CategoryToProduct.Select(cp => cp.Category)))
+                    opt => opt.MapFrom(src => src.CategoryToProduct!.Select(cp => cp.Category)))
                 .ForMember(dest => dest.Price,
                     opt => opt.MapFrom(src => src.Item != null ? src.Item.Price : 0))
                 .ForMember(dest => dest.QuantityInStock,

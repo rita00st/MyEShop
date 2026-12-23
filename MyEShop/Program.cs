@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using MyEShop.Mappings;
+using MyEShop.Migrations.Mappings;
 using MyEShop.Models.DatabaseContext;
 using MyEShop.Models.Services.Interface;
 using MyEShop.Models.Services.Service;
@@ -17,6 +18,7 @@ builder.Services.AddRazorPages();
 builder.Services.AddDbContext<MyEshopContext>(c =>
 c.UseSqlServer(builder.Configuration.GetConnectionString("MyConnection")));
 builder.Services.AddAutoMapper(cfg => cfg.AddMaps(typeof(ProductProfile).Assembly));
+builder.Services.AddAutoMapper(cfg => cfg.AddMaps(typeof(CategoriesProfile).Assembly));
 builder.Services.AddHttpClient<ZarinpalService>();
 
 #region IOC

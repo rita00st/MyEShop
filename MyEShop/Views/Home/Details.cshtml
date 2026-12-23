@@ -26,12 +26,41 @@
 <div class="container py-4">
 
     <!-- مسیر راهنما -->
-    <nav aria-label="breadcrumb" class="mb-4 wow fadeInDown">
+    @* <nav aria-label="breadcrumb" class="mb-4 wow fadeInDown">
         <ol class="breadcrumb mb-0">
             <li class="breadcrumb-item">
                 <a asp-controller="Home" asp-action="Index" class="text-decoration-none text-purple">خانه</a>
             </li>
             <li class="breadcrumb-item active" aria-current="page">@product.Name</li>
+        </ol>
+    </nav> *@
+
+    <!-- مسیر راهنما (نشانک بالای محصول) -->
+    <nav aria-label="breadcrumb" class="mb-4  wow fadeInDown">
+        <ol class="breadcrumb  px-3 py-2 d-inline-flex align-items-center flex-wrap mb-0  ">
+            <li class="breadcrumb-item">
+                <a asp-controller="Home" asp-action="Index" class="text-decoration-none text-purple fw-semibold">
+                    <i class="bi bi-house-door-fill me-1"></i> خانه / 
+                </a>
+            </li>
+
+            @if (Model.Categories != null && Model.Categories.Any())
+            {
+                var firstCategory = Model.Categories.First();
+                var idProp = firstCategory.GetType().GetProperty("Id") ?? firstCategory.GetType().GetProperty("GroupId");
+                var catId = idProp != null ? idProp.GetValue(firstCategory) : null;
+
+                <li class="breadcrumb-item">
+                    <a href="/../Group/@idProp?.GetValue(firstCategory)/@firstCategory.Name"
+                       class="text-decoration-none text-purple fw-semibold">
+                        @firstCategory.Name
+                    </a>
+                </li>
+            }
+
+            <li class="breadcrumb-item active fw-bold text-dark" aria-current="page">
+                @product.Name
+            </li>
         </ol>
     </nav>
 
