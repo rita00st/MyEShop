@@ -45,7 +45,7 @@ namespace MyEShop.Controllers
 
         public async Task<IActionResult> Index()
         {
-            var products = await _context.products.Include(x=>x.Item).ToListAsync();
+            var products = await _context.products.AsNoTracking().Include(x=>x.Item).ToListAsync();
 
             //var Products = new List<ProductViewModel>();
 
