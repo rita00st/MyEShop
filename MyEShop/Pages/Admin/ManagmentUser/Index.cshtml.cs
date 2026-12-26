@@ -6,6 +6,7 @@ using MyEShop.Models.Entities;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace MyEShop.Pages.Admin.ManagmentUser
 {
@@ -26,11 +27,57 @@ namespace MyEShop.Pages.Admin.ManagmentUser
         public int NormalUserCount { get; set; }
         public int TodayRegistrations { get; set; }
 
-        public async Task OnGetAsync()
+
+        public int CurrentPage { get; set; } = 1;
+        public int PageSize { get; set; } = 10;
+        public int TotalPages { get; set; }
+
+
+        public async Task OnGetAsync(int pageNumber = 1)
         {
-            await LoadCategoriesAsync();
+            await LoadUsersAsync();
+
+            CurrentPage = Math.Max(1, pageNumber);
+            // ۱. محاسبه آمار کلی بر اساس تمام کاربران (نه فقط صفحه فعلی)
+            //TotalUsers = await _context.users.CountAsync();
+            //AdminCount = await _context.users.CountAsync(u => u.IsAdmin);
+            //NormalUserCount = TotalUsers - AdminCount;
+            //TodayRegistrations = await _context.users.CountAsync(u => u.RejesterDate.Date == DateTime.Today);
+
+            // ۲. محاسبه تعداد کل صفحات
+            TotalPages = Math.Max(1, (int)Math.Ceiling(TotalUsers / (double)PageSize));
+
+            // ۳. واکشی فقط کاربران صفحه فعلی با Skip و Take
+            Users = await _context.users
+                .AsNoTracking()
+                .OrderByDescending(u => u.Id)
+                .Skip((CurrentPage - 1) * PageSize)
+                .Take(PageSize)
+                .ToListAsync();
+
         }
 
+        // بارگذاری لیست
+        private async Task LoadUsersAsync()
+        {
+            //Users = await _context.users
+            //    .AsNoTracking()
+            //    .OrderByDescending(u => u.Id)
+            //    .Skip((CurrentPage - 1) * PageSize)
+            //    .Take(PageSize)
+            //    .ToListAsync();
+
+            TotalUsers = await _context.users.CountAsync();
+            AdminCount = await _context.users.CountAsync(u => u.IsAdmin);
+            NormalUserCount = TotalUsers - AdminCount;
+            TodayRegistrations = await _context.users.CountAsync(u => u.RejesterDate.Date == DateTime.Today);
+        }
+        //صفحه بندی
+        public string BuildPageUrl(int page)
+        {
+            page = Math.Clamp(page, 1, TotalPages);
+            return $"/Admin/ManagmentUser?pageNumber={page}";
+        }
 
         // ✅ حذف دسته‌بندی
         public async Task<IActionResult> OnPostDeleteUserAsync(int id)
@@ -62,19 +109,8 @@ namespace MyEShop.Pages.Admin.ManagmentUser
             return RedirectToPage("Index");
         }
 
+       
 
-
-        // بارگذاری لیست
-        private async Task LoadCategoriesAsync()
-        {
-            Users = await _context.users.AsNoTracking()
-               .OrderByDescending(u => u.Id)
-               .ToListAsync();
-
-            TotalUsers = Users.Count;
-            AdminCount = Users.Count(u => u.IsAdmin);
-            NormalUserCount = Users.Count(u => !u.IsAdmin);
-            TodayRegistrations = Users.Count(u => u.RejesterDate.Date == DateTime.Today);
-        }
+        
     }
 }
