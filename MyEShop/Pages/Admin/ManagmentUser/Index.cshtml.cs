@@ -38,11 +38,6 @@ namespace MyEShop.Pages.Admin.ManagmentUser
             await LoadUsersAsync();
 
             CurrentPage = Math.Max(1, pageNumber);
-            // ۱. محاسبه آمار کلی بر اساس تمام کاربران (نه فقط صفحه فعلی)
-            //TotalUsers = await _context.users.CountAsync();
-            //AdminCount = await _context.users.CountAsync(u => u.IsAdmin);
-            //NormalUserCount = TotalUsers - AdminCount;
-            //TodayRegistrations = await _context.users.CountAsync(u => u.RejesterDate.Date == DateTime.Today);
 
             // ۲. محاسبه تعداد کل صفحات
             TotalPages = Math.Max(1, (int)Math.Ceiling(TotalUsers / (double)PageSize));
@@ -54,24 +49,18 @@ namespace MyEShop.Pages.Admin.ManagmentUser
                 .Skip((CurrentPage - 1) * PageSize)
                 .Take(PageSize)
                 .ToListAsync();
-
         }
 
         // بارگذاری لیست
         private async Task LoadUsersAsync()
         {
-            //Users = await _context.users
-            //    .AsNoTracking()
-            //    .OrderByDescending(u => u.Id)
-            //    .Skip((CurrentPage - 1) * PageSize)
-            //    .Take(PageSize)
-            //    .ToListAsync();
-
+            // ۱. محاسبه آمار کلی بر اساس تمام کاربران (نه فقط صفحه فعلی)
             TotalUsers = await _context.users.CountAsync();
             AdminCount = await _context.users.CountAsync(u => u.IsAdmin);
             NormalUserCount = TotalUsers - AdminCount;
             TodayRegistrations = await _context.users.CountAsync(u => u.RejesterDate.Date == DateTime.Today);
         }
+
         //صفحه بندی
         public string BuildPageUrl(int page)
         {
@@ -99,14 +88,14 @@ namespace MyEShop.Pages.Admin.ManagmentUser
                     await _context.SaveChangesAsync();
                 }
 
-                TempData["Success"] = $"دسته‌بندی «{user.Name}» با موفقیت حذف شد";
+                TempData["Success"] = $" «{user.Name}» با موفقیت حذف شد";
             }
             catch (System.Exception)
             {
                 TempData["Error"] = "خطا در حذف کاربر. لطفاً دوباره تلاش کنید.";
             }
 
-            return RedirectToPage("Index");
+            return RedirectToPage("Index", new { pageNumber = CurrentPage });
         }
 
        
