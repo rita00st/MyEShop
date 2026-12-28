@@ -16,7 +16,6 @@ namespace MyEShop.Controllers
         private MyEshopContext _context;
         private readonly IImageService _imageService;
 
-
         public ProductController(MyEshopContext context, IImageService imageService)
         {
             _context = context;
@@ -70,8 +69,11 @@ namespace MyEShop.Controllers
 
 
         [Route("Product/ShowAllProduct")]
-        public async Task<IActionResult> ShowAllProduct(ProductListViewModel filter)
+        public async Task<IActionResult> ShowAllProduct(ProductListViewModel filter, int pageNumber = 1)
         {
+            int pageSize = 12; // تعداد محصول در هر صفحه
+            int currentPage = Math.Max(1, pageNumber);
+
             // 1. شروع کوئری با Include های لازم
             var query = _context.products.AsNoTracking()
                 .Include(p => p.Item)
@@ -102,8 +104,18 @@ namespace MyEShop.Controllers
                                         (p.Description != null && p.Description.Contains(filter.SearchTerm)));
             }
 
-            //  اجرای کوئری و دریافت لیست فیلتر شده (فقط یک بار)
-            var filteredProducts = await query.ToListAsync();
+            int totalCount = await query.CountAsync();
+            int totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
+
+            if (currentPage > totalPages)
+                currentPage = totalPages;
+
+            // 4. اعمال صفحه‌بندی (Skip و Take)
+            var filteredProducts = await query
+                .OrderByDescending(p => p.Id) // مرتب‌سازی برای صفحه‌بندی پایدار
+                .Skip((currentPage - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
 
             //   تنظیم مسیر تصویر برای محصولات فیلتر شده
             //foreach (var product in filteredProducts)
@@ -120,11 +132,14 @@ namespace MyEShop.Controllers
                 MaxPrice = filter.MaxPrice,
                 CategoryId = filter.CategoryId,
                 SearchTerm = filter.SearchTerm,
-            };
 
+                CurrentPage = currentPage,
+                TotalPages = totalPages,
+                TotalCount = totalCount,
+                PageSize = pageSize
+            };
             return View(viewModel);
         }
-
 
         [HttpGet]
         public async Task<IActionResult> LiveSearch(string term)
