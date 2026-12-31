@@ -16,10 +16,16 @@ using MyEShop.Models.ViewModel.Cart;
 using MyEShop.Models.ViewModel.ListProduct;
 using MyEShop.Pages.Admin;
 using MyEShop.Services;
+using Parbad;
+using Parbad.AspNetCore;
+using Parbad.Gateway.ZarinPal;
 using System.Diagnostics;
 using System.Net;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using Zarinpal.AspNetCore.DTOs;
+using Zarinpal.AspNetCore.Extensions;
+using Zarinpal.AspNetCore.Interfaces;
 using ZarinPal.Class;
 
 
@@ -32,15 +38,17 @@ namespace MyEShop.Controllers
         private readonly IMapper _mapper;
         private readonly IConfiguration _configuration;
         private readonly IImageService _imageService;
+        private readonly IOnlinePayment _onlinePayment;
 
         public HomeController(ILogger<HomeController> logger, MyEshopContext context, IMapper mapper,
-            IConfiguration configuration,  IImageService imageService)
+            IConfiguration configuration,  IImageService imageService, IOnlinePayment onlinePayment)
         {
             _logger = logger;
             _context = context;
             _mapper = mapper;
             _configuration = configuration;
             _imageService = imageService;
+            _onlinePayment = onlinePayment;
         }
 
         public async Task<IActionResult> Index()
@@ -374,60 +382,77 @@ namespace MyEShop.Controllers
 
 
 
-        [Authorize]
-        public async Task<IActionResult> Pay()
+        //[Authorize]
+        [HttpPost]
+        public async Task<IActionResult> Pay(int orderId)
         {
-            var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (string.IsNullOrEmpty(userIdClaim))
-                return RedirectToAction("Login", "Account");
-
-            var userId = int.Parse(userIdClaim);
-
             var order = await _context.orders
-                .Where(o => o.UserId == userId && !o.Finaly)
                 .Include(o => o.OrderDetails)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(o => o.OrderId == orderId);
 
             if (order == null || !order.OrderDetails.Any())
-            {
-                TempData["Error"] = "سبد خرید خالی است";
-                return RedirectToAction(nameof(ShowCart));
-            }
+                return RedirectToAction("ShowCart");
 
             long amount = (long)order.OrderDetails.Sum(od => od.Count * od.Price);
 
-            var payment = new Payment();
-
-            var dto = new DtoRequest
+            var result = await _onlinePayment.RequestAsync(invoice =>
             {
-                MerchantId = _configuration["ZarinPal:MerchantId"],
-                Amount = (int)amount,
-                Description = $"پرداخت سفارش شماره {order.OrderId}",
-                CallbackUrl = _configuration["ZarinPal:CallbackUrl"] ?? Url.Action("VerifyPayment", "Home", null, Request.Scheme)
-            };
+                invoice
+                    .SetAmount(amount) // مبلغ به تومان (یا ریال، بسته به تنظیمات)
+                    .SetCallbackUrl(Url.Action("VerifyPayment", "Home", null, Request.Scheme)!)
+                    .UseAutoIncrementTrackingNumber()
+                    .SetZarinPalData($"Order {order.OrderId}", email: "customer@example.com", mobile: "09121234567")
+                    .UseZarinPal();
+            });
 
-            // لاگ برای دیباگ
-            var json = System.Text.Json.JsonSerializer.Serialize(dto);
-            _logger.LogInformation("Sending to ZarinPal: {Json}", json);
-
-            var result = await payment.Request(dto, Payment.Mode.sandbox);
-
-            // اگر به اینجا رسید، لاگ کن
-            _logger.LogInformation("ZarinPal Response - Status: {Status}, Authority: {Authority}", result.Status, result.Authority);
-
-            if (result.Status == 100)
+            if (!result.IsSucceed)
             {
-                order.Authority = result.Authority;
-                await _context.SaveChangesAsync();
-                return Redirect($"https://sandbox.zarinpal.com/pg/StartPay/{result.Authority}");
+                TempData["Error"] = "خطا در اتصال به درگاه: " + result.Message;
+                return RedirectToAction("ShowCart");
             }
 
-            TempData["Error"] = $"خطا: {result.Status}";
-            return RedirectToAction(nameof(ShowCart));
+            // شماره پیگیری (TrackingNumber) را برای مرحله تأیید ذخیره کنید
+            order.Authority = result.TrackingNumber.ToString();
+            await _context.SaveChangesAsync();
+
+            // انتقال کاربر به درگاه بانک
+            return result.GatewayTransporter.TransportToGateway();
         }
 
+        [HttpGet, HttpPost]
+        public async Task<IActionResult> VerifyPayment()
+        {
+            var invoice = await _onlinePayment.FetchAsync();
 
-       
+            if (invoice.Status != PaymentFetchResultStatus.ReadyForVerifying)
+            {
+                TempData["Error"] = "پرداخت ناموفق بود یا توسط کاربر لغو شد.";
+                return RedirectToAction("ShowCart");
+            }
+
+            // (اختیاری) بررسی اعتبار سفارش قبل از تأیید نهایی
+            // اگر موجودی تمام شده یا قیمت تغییر کرده، می‌توانید CancelAsync کنید
+
+            var verifyResult = await _onlinePayment.VerifyAsync(invoice);
+
+            if (!verifyResult.IsSucceed)
+            {
+                TempData["Error"] = "تأیید پرداخت ناموفق بود: " + verifyResult.Message;
+                return RedirectToAction("ShowCart");
+            }
+
+            // پرداخت با موفقیت تأیید شد
+            var order = await _context.orders.FirstOrDefaultAsync(o => o.Authority == invoice.TrackingNumber.ToString());
+            if (order != null)
+            {
+                order.Finaly = true;
+                await _context.SaveChangesAsync();
+            }
+
+            ViewBag.RefId = verifyResult.TransactionCode;
+            return View("PaymentSuccess");
+        }
+
 
         //private string GetImagePath(int productId)
         //{

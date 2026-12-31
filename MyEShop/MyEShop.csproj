@@ -24,8 +24,13 @@
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		  </PackageReference>
+	 <PackageReference Include="Parbad" Version="4.0.1" />
+	 <PackageReference Include="Parbad.AspNetCore" Version="4.0.1" />
+	 <PackageReference Include="Parbad.Gateway.ZarinPal" Version="4.0.1" />
+	 <PackageReference Include="Parbad.Storage.EntityFrameworkCore" Version="4.0.1" />
 	 <PackageReference Include="xunit" Version="2.5.3" />
 	 <PackageReference Include="Zarinpal" Version="3.0.1" />
+	 <PackageReference Include="Zarinpal.AspNetCore" Version="4.0.0" />
   </ItemGroup>
 
   <ItemGroup>

@@ -28,6 +28,9 @@ namespace MyEShop.Models.DatabaseContext
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            //base.OnModelCreating(modelBuilder);
+            modelBuilder.UseParbad();
+
             #region Seed Data Category
             modelBuilder.Entity<Category>()
                 .HasData(

@@ -7,19 +7,57 @@ using MyEShop.Models.DatabaseContext;
 using MyEShop.Models.Services.Interface;
 using MyEShop.Models.Services.Service;
 using MyEShop.Services;
+using Parbad;
+using Parbad.AspNetCore;
+using Parbad.Builder;
+using Parbad.Gateway.ParbadVirtual;
+using Parbad.Gateway.ZarinPal;
+using Parbad.Storage.EntityFrameworkCore;
+using Parbad.Storage.EntityFrameworkCore.Builder;
 using System.Security.Claims;
+using Zarinpal.AspNetCore;
+using Zarinpal.AspNetCore.Consts;
+using Zarinpal.AspNetCore.Enums;
+using Zarinpal.AspNetCore.Extensions;
 //using Microsoft.AspNetCore.DataProtection;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
-builder.Services.AddRazorPages();
 builder.Services.AddDbContext<MyEshopContext>(c =>
 c.UseSqlServer(builder.Configuration.GetConnectionString("MyConnection")));
+builder.Services.AddDbContextFactory<MyEshopContext>(c =>
+c.UseSqlServer(builder.Configuration.GetConnectionString("MyConnection")));
+builder.Services.AddControllersWithViews();
+builder.Services.AddRazorPages();
 builder.Services.AddAutoMapper(cfg => cfg.AddMaps(typeof(ProductProfile).Assembly));
 builder.Services.AddAutoMapper(cfg => cfg.AddMaps(typeof(CategoriesProfile).Assembly));
 builder.Services.AddHttpClient<ZarinpalService>();
+
+#region Parbad.zarinpal
+builder.Services.AddZarinpal(options =>
+{
+    builder.Services.AddParbad()
+    .ConfigureGateways(gateways =>
+    {
+        //gateways.AddParbadVirtual().WithOptions(options => options.GatewayPath = "/MyVirtualGateway");
+        gateways
+            .AddZarinPal()
+            .WithAccounts(accounts =>
+            {
+                accounts.AddInMemory(account =>
+                {
+                    //account.MerchantId = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"; // یک UUID دلخواه برای تست
+                    account.MerchantId = "eaa46b01-819e-42ef-8a67-ba2bb7f69a32";
+                    account.IsSandbox = true; // true = حالت تست زرین‌پال
+                });
+            });
+    })
+    .ConfigureHttpContext(httpContext => httpContext.UseDefaultAspNetCore())
+    .ConfigureStorage(storage => storage.UseEfCore<MyEshopContext>());
+});
+#endregion
 
 #region IOC
 builder.Services.AddScoped<IGroupProductService, GroupProductService>();
