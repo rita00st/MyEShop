@@ -382,27 +382,43 @@ namespace MyEShop.Controllers
 
 
 
-        //[Authorize]
-        [HttpPost]
-        public async Task<IActionResult> Pay(int orderId)
+        [Authorize]
+        [HttpGet] 
+        public async Task<IActionResult> Pay()
         {
+            var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userIdClaim))
+                return RedirectToAction("Login", "Account");
+
+            var userId = int.Parse(userIdClaim);
+
+            // پیدا کردن سفارش پرداخت‌نشده کاربر
             var order = await _context.orders
                 .Include(o => o.OrderDetails)
-                .FirstOrDefaultAsync(o => o.OrderId == orderId);
+                .FirstOrDefaultAsync(o => o.UserId == userId && !o.Finaly);
 
             if (order == null || !order.OrderDetails.Any())
+            {
+                TempData["Error"] = "سبد خرید شما خالی است یا سفارشی برای پرداخت وجود ندارد.";
                 return RedirectToAction("ShowCart");
+            }
 
+            // محاسبه مبلغ کل (تومان)
             long amount = (long)order.OrderDetails.Sum(od => od.Count * od.Price);
 
+            // درخواست پرداخت با Parbad
             var result = await _onlinePayment.RequestAsync(invoice =>
             {
                 invoice
-                    .SetAmount(amount) // مبلغ به تومان (یا ریال، بسته به تنظیمات)
+                    .SetAmount(amount)
                     .SetCallbackUrl(Url.Action("VerifyPayment", "Home", null, Request.Scheme)!)
                     .UseAutoIncrementTrackingNumber()
-                    .SetZarinPalData($"Order {order.OrderId}", email: "customer@example.com", mobile: "09121234567")
-                    .UseZarinPal();
+                    .SetZarinPalData(
+                        description: $"پرداخت سفارش #{order.OrderId}",
+                        email: User.Identity?.Name ?? "customer@example.com",
+                        mobile: "09120000000"
+                    )
+                    .UseZarinPal(); // یا موقتاً .UseParbadVirtual() برای تست آفلاین
             });
 
             if (!result.IsSucceed)
@@ -411,11 +427,11 @@ namespace MyEShop.Controllers
                 return RedirectToAction("ShowCart");
             }
 
-            // شماره پیگیری (TrackingNumber) را برای مرحله تأیید ذخیره کنید
+            // ذخیره شماره پیگیری در سفارش
             order.Authority = result.TrackingNumber.ToString();
             await _context.SaveChangesAsync();
 
-            // انتقال کاربر به درگاه بانک
+            // انتقال به درگاه بانک
             return result.GatewayTransporter.TransportToGateway();
         }
 
@@ -426,31 +442,39 @@ namespace MyEShop.Controllers
 
             if (invoice.Status != PaymentFetchResultStatus.ReadyForVerifying)
             {
-                TempData["Error"] = "پرداخت ناموفق بود یا توسط کاربر لغو شد.";
+                TempData["Error"] = "پرداخت ناموفق بود یا لغو شد.";
                 return RedirectToAction("ShowCart");
             }
-
-            // (اختیاری) بررسی اعتبار سفارش قبل از تأیید نهایی
-            // اگر موجودی تمام شده یا قیمت تغییر کرده، می‌توانید CancelAsync کنید
 
             var verifyResult = await _onlinePayment.VerifyAsync(invoice);
 
             if (!verifyResult.IsSucceed)
             {
-                TempData["Error"] = "تأیید پرداخت ناموفق بود: " + verifyResult.Message;
+                TempData["Error"] = "تایید پرداخت ناموفق بود: " + verifyResult.Message;
                 return RedirectToAction("ShowCart");
             }
 
-            // پرداخت با موفقیت تأیید شد
-            var order = await _context.orders.FirstOrDefaultAsync(o => o.Authority == invoice.TrackingNumber.ToString());
+            // پیدا کردن سفارش با شماره پیگیری + لود کردن جزئیات و محصولات برای نمایش در ویو
+            var tracking = invoice.TrackingNumber.ToString();
+            var order = await _context.orders
+                .Include(o => o.OrderDetails)
+                    .ThenInclude(od => od.Product)
+                .FirstOrDefaultAsync(o => o.Authority == tracking);
+
             if (order != null)
             {
                 order.Finaly = true;
+                if (order.PaymentDate == null)
+                    order.PaymentDate = DateTime.Now;
+
                 await _context.SaveChangesAsync();
             }
 
+            // کد رهگیری بانک برای نمایش در ویو
             ViewBag.RefId = verifyResult.TransactionCode;
-            return View("PaymentSuccess");
+
+            // 👇 مدل سفارش را به ویو پاس بده
+            return View("PaymentSuccess", order);
         }
 
 

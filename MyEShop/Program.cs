@@ -14,6 +14,7 @@ using Parbad.Gateway.ParbadVirtual;
 using Parbad.Gateway.ZarinPal;
 using Parbad.Storage.EntityFrameworkCore;
 using Parbad.Storage.EntityFrameworkCore.Builder;
+using System;
 using System.Security.Claims;
 using Zarinpal.AspNetCore;
 using Zarinpal.AspNetCore.Consts;
@@ -25,20 +26,29 @@ using Zarinpal.AspNetCore.Extensions;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddDbContext<MyEshopContext>(c =>
-c.UseSqlServer(builder.Configuration.GetConnectionString("MyConnection")));
-builder.Services.AddDbContextFactory<MyEshopContext>(c =>
-c.UseSqlServer(builder.Configuration.GetConnectionString("MyConnection")));
+//builder.Services.AddDbContext<MyEshopContext>(c =>
+//c.UseSqlServer(builder.Configuration.GetConnectionString("MyConnection")));
+//builder.Services.AddDbContextFactory<MyEshopContext>(c =>
+//c.UseSqlServer(builder.Configuration.GetConnectionString("MyConnection")));
+builder.Services.AddDbContext<MyEshopContext>(options =>
+{
+    options.UseSqlServer(builder.Configuration.GetConnectionString("MyConnection"));
+}, optionsLifetime: ServiceLifetime.Singleton); // 👈 مهم: طول عمر Options را Singleton کن
+
+// ۲. ثبت Factory برای Parbad (Singleton)
+builder.Services.AddDbContextFactory<MyEshopContext>(options =>
+{
+    options.UseSqlServer(builder.Configuration.GetConnectionString("MyConnection"));
+}, lifetime: ServiceLifetime.Singleton); // 👈 مهم: صراحتاً Singleton بودن Factory را مشخص کن
 builder.Services.AddControllersWithViews();
+
 builder.Services.AddRazorPages();
 builder.Services.AddAutoMapper(cfg => cfg.AddMaps(typeof(ProductProfile).Assembly));
 builder.Services.AddAutoMapper(cfg => cfg.AddMaps(typeof(CategoriesProfile).Assembly));
 builder.Services.AddHttpClient<ZarinpalService>();
 
 #region Parbad.zarinpal
-builder.Services.AddZarinpal(options =>
-{
-    builder.Services.AddParbad()
+builder.Services.AddParbad()
     .ConfigureGateways(gateways =>
     {
         //gateways.AddParbadVirtual().WithOptions(options => options.GatewayPath = "/MyVirtualGateway");
@@ -56,7 +66,7 @@ builder.Services.AddZarinpal(options =>
     })
     .ConfigureHttpContext(httpContext => httpContext.UseDefaultAspNetCore())
     .ConfigureStorage(storage => storage.UseEfCore<MyEshopContext>());
-});
+
 #endregion
 
 #region IOC

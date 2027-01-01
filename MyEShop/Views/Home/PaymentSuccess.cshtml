@@ -18,9 +18,14 @@
                         <h3 class="text-purple">شماره سفارش: #@Model.OrderId</h3>
                         <hr />
                         <p class="text-muted">تاریخ ثبت: @Model.PaymentDate?.ToString("yyyy/MM/dd HH:mm")</p>
-                        <p class="text-muted">کد پیگیری: 
-                            @* @Model.TransactionCode *@
-                        </p>
+                        @if (ViewBag.RefId != null)
+                        {
+                            <p class="text-muted">کد رهگیری شما: <strong>@ViewBag.RefId</strong></p>
+                        }
+                        else
+                        {
+                            <p class="text-muted">کد رهگیری در دسترس نیست.</p>
+                        }
                     </div>
 
                     <div class="mt-4">
